@@ -1,0 +1,128 @@
+<%- include('../partials/head') %>
+
+<% const modeLabel = status.mode === 'cloud_api' ? 'WhatsApp Cloud API' : status.mode === 'baileys' ? 'Baileys QR' : 'Simulasi'; %>
+
+<section class="page-heading" <%= status.mode === 'baileys' && !status.connected ? 'data-auto-refresh' : '' %>>
+  <div>
+    <p class="eyebrow">Koneksi</p>
+    <h1>WhatsApp</h1>
+  </div>
+  <span class="badge <%= status.connected ? 'success' : 'danger' %>">
+    <%= status.connected ? 'Terhubung' : 'Belum Terhubung' %>
+  </span>
+</section>
+
+<section class="grid-two">
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Status</p>
+        <h2><%= status.title %></h2>
+      </div>
+      <i class="status-icon <%= status.connected ? 'success' : 'danger' %>" data-lucide="<%= status.connected ? 'check-circle-2' : 'x-circle' %>"></i>
+    </div>
+    <dl class="meta-list">
+      <div><dt>Mode</dt><dd><%= modeLabel %></dd></div>
+      <div><dt>Nomor</dt><dd><%= status.phoneNumber || '-' %></dd></div>
+      <div><dt>Detail</dt><dd><%= status.detail %></dd></div>
+      <% if (status.lastError) { %>
+        <div><dt>Error</dt><dd><%= status.lastError %></dd></div>
+      <% } %>
+    </dl>
+    <% if (status.mode === 'baileys') { %>
+      <div class="qr-actions">
+        <form action="/whatsapp/baileys/connect" method="post">
+          <button class="button primary" type="submit"><i data-lucide="qr-code"></i>Hubungkan QR</button>
+        </form>
+        <form action="/whatsapp/baileys/disconnect" method="post" data-confirm="Putuskan sesi WhatsApp dan reset QR?">
+          <button class="button ghost" type="submit"><i data-lucide="unlink"></i>Putuskan</button>
+        </form>
+      </div>
+      <% if (status.qrDataUrl) { %>
+        <div class="qr-box">
+          <img src="<%= status.qrDataUrl %>" alt="QR Code WhatsApp">
+          <p>Buka WhatsApp di HP, masuk ke Perangkat Tertaut, lalu scan QR ini.</p>
+        </div>
+      <% } %>
+    <% } %>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Kirim</p>
+        <h2>Tes Pesan</h2>
+      </div>
+    </div>
+    <form action="/whatsapp/test" method="post" class="stack">
+      <label>
+        <span>Nomor Tujuan</span>
+        <input name="to" placeholder="62812...">
+      </label>
+      <label>
+        <span>Pesan</span>
+        <textarea name="text" rows="3">Tes koneksi WhatsApp dari sistem broadcast.</textarea>
+      </label>
+      <button class="button ghost" type="submit"><i data-lucide="send"></i>Kirim Tes</button>
+    </form>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Pengaturan</p>
+      <h2>Pengaturan WhatsApp</h2>
+    </div>
+  </div>
+  <form action="/whatsapp" method="post" class="settings-form">
+    <div>
+      <span class="label-text">Mode</span>
+      <div class="segmented">
+        <label>
+          <input type="radio" name="wa_mode" value="dry_run" <%= settings.wa_mode === 'dry_run' || !settings.wa_mode ? 'checked' : '' %>>
+          <span>Simulasi</span>
+        </label>
+        <label>
+          <input type="radio" name="wa_mode" value="cloud_api" <%= settings.wa_mode === 'cloud_api' ? 'checked' : '' %>>
+          <span>Cloud API</span>
+        </label>
+        <label>
+          <input type="radio" name="wa_mode" value="baileys" <%= settings.wa_mode === 'baileys' ? 'checked' : '' %>>
+          <span>Baileys QR</span>
+        </label>
+      </div>
+    </div>
+
+    <label>
+      <span>Graph API Version</span>
+      <input name="wa_graph_version" value="<%= settings.wa_graph_version %>" placeholder="v20.0">
+    </label>
+
+    <label>
+      <span>Phone Number ID</span>
+      <input name="wa_phone_number_id" value="<%= settings.wa_phone_number_id %>">
+    </label>
+
+    <label>
+      <span>Access Token</span>
+      <input type="password" name="wa_access_token" placeholder="<%= settings.wa_access_token_masked || 'Tempel token baru' %>">
+    </label>
+
+    <label class="checkbox">
+      <input type="checkbox" name="clear_token" value="yes">
+      <span>Hapus token tersimpan</span>
+    </label>
+
+    <div class="callout">
+      <i data-lucide="shield-check"></i>
+      <p>Baileys memakai sesi WhatsApp Web lewat QR. Gunakan hanya untuk nomor milik Anda dan kontak yang sudah memberi izin menerima pesan.</p>
+    </div>
+
+    <div class="form-actions">
+      <button class="button primary" type="submit"><i data-lucide="save"></i>Simpan</button>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/foot') %>

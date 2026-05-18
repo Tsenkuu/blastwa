@@ -1,0 +1,173 @@
+<%- include('../partials/head') %>
+
+<% const countFor = (status) => Number((counts.find((item) => item.status === status) || {}).total || 0); %>
+<% const sentTotal = countFor('sent'); %>
+<% const failedTotal = countFor('failed'); %>
+<% const pendingTotal = countFor('pending'); %>
+<% const skippedTotal = countFor('skipped'); %>
+<% const processed = sentTotal + failedTotal + skippedTotal; %>
+<% const percent = campaign.total ? Math.round((processed / campaign.total) * 100) : 0; %>
+
+<section class="page-heading" <%= ['queued', 'running'].includes(campaign.status) ? 'data-auto-refresh' : '' %>>
+  <div>
+    <p class="eyebrow">Detail Campaign</p>
+    <h1><%= campaign.name %></h1>
+  </div>
+  <div class="actions">
+    <% if (['draft', 'paused'].includes(campaign.status)) { %>
+      <form action="/campaigns/<%= campaign.id %>/start" method="post">
+        <button class="button primary" type="submit"><i data-lucide="play"></i>Mulai</button>
+      </form>
+    <% } %>
+    <% if (['queued', 'running'].includes(campaign.status)) { %>
+      <form action="/campaigns/<%= campaign.id %>/pause" method="post">
+        <button class="button ghost" type="submit"><i data-lucide="pause"></i>Jeda</button>
+      </form>
+    <% } %>
+    <% if (!['completed', 'cancelled'].includes(campaign.status)) { %>
+      <form action="/campaigns/<%= campaign.id %>/cancel" method="post" data-confirm="Batalkan campaign ini?">
+        <button class="button danger" type="submit"><i data-lucide="ban"></i>Batal</button>
+      </form>
+    <% } %>
+  </div>
+</section>
+
+<section class="stat-grid">
+  <article class="stat-card">
+    <span>Status</span>
+    <strong class="status-text <%= statusClass(campaign.status) %>"><%= statusLabel[campaign.status] || campaign.status %></strong>
+  </article>
+  <article class="stat-card">
+    <span>Proses</span>
+    <strong><%= percent %>%</strong>
+  </article>
+  <article class="stat-card">
+    <span>Total</span>
+    <strong><%= campaign.total %></strong>
+  </article>
+  <article class="stat-card">
+    <span>Terkirim</span>
+    <strong><%= sentTotal %></strong>
+  </article>
+  <article class="stat-card">
+    <span>Gagal</span>
+    <strong><%= failedTotal %></strong>
+  </article>
+</section>
+
+<section class="grid-two">
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Progress</p>
+        <h2><%= percent %>%</h2>
+      </div>
+      <span class="badge info"><%= campaign.delay_seconds %> detik</span>
+    </div>
+    <div class="progress large">
+      <span style="width: <%= percent %>%"></span>
+    </div>
+    <p class="muted-text"><%= processed %> dari <%= campaign.total %> pesan sudah diproses. <%= pendingTotal %> masih menunggu.</p>
+    <dl class="meta-list">
+      <div><dt>Target</dt><dd><%= campaign.target_group || 'Semua kontak opt-in' %></dd></div>
+      <div><dt>Dibuat</dt><dd><%= formatDate(campaign.created_at) %></dd></div>
+      <div><dt>Mulai</dt><dd><%= formatDate(campaign.started_at) %></dd></div>
+      <div><dt>Selesai</dt><dd><%= formatDate(campaign.finished_at) %></dd></div>
+    </dl>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Pesan</p>
+        <h2>Konten Blast</h2>
+      </div>
+    </div>
+    <% if (campaign.image_path) { %>
+      <img class="campaign-image" src="<%= uploadUrl(campaign.image_path) %>" alt="Foto campaign">
+    <% } %>
+    <pre class="message-template"><%= campaign.message_template %></pre>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Log</p>
+      <h2>Pesan Campaign</h2>
+    </div>
+    <div class="actions">
+      <% if (failedWithContact > 0) { %>
+        <form action="/campaigns/<%= campaign.id %>/failed/block" method="post" data-confirm="Block semua kontak yang gagal di campaign ini?">
+          <button class="button small ghost" type="submit"><i data-lucide="ban"></i>Block Gagal</button>
+        </form>
+        <form action="/campaigns/<%= campaign.id %>/failed/delete" method="post" data-confirm="Hapus semua kontak yang gagal di campaign ini?">
+          <button class="button small danger" type="submit"><i data-lucide="user-x"></i>Hapus Gagal</button>
+        </form>
+      <% } %>
+      <form action="/campaigns/<%= campaign.id %>/delete" method="post" data-confirm="Hapus campaign dan log pesan?">
+        <button class="button small danger" type="submit"><i data-lucide="trash-2"></i>Hapus Campaign</button>
+      </form>
+    </div>
+  </div>
+  <div class="status-tabs">
+    <a class="badge <%= activeStatus === '' ? 'info' : 'muted' %>" href="/campaigns/<%= campaign.id %>">Semua (<%= campaign.total %>)</a>
+    <a class="badge <%= activeStatus === 'sent' ? 'success' : 'muted' %>" href="/campaigns/<%= campaign.id %>?status=sent">Berhasil (<%= sentTotal %>)</a>
+    <a class="badge <%= activeStatus === 'failed' ? 'danger' : 'muted' %>" href="/campaigns/<%= campaign.id %>?status=failed">Gagal (<%= failedTotal %>)</a>
+    <a class="badge <%= activeStatus === 'pending' ? 'warning' : 'muted' %>" href="/campaigns/<%= campaign.id %>?status=pending">Pending (<%= pendingTotal %>)</a>
+    <a class="badge <%= activeStatus === 'skipped' ? 'muted' : 'muted' %>" href="/campaigns/<%= campaign.id %>?status=skipped">Dilewati (<%= skippedTotal %>)</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Kontak</th>
+          <th>Nomor</th>
+          <th>Status</th>
+          <th>Terkirim</th>
+          <th>Error</th>
+          <th class="right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (messages.length === 0) { %>
+          <tr>
+            <td colspan="6" class="empty">Tidak ada pesan untuk filter ini.</td>
+          </tr>
+        <% } %>
+        <% messages.forEach((message) => { %>
+          <tr>
+            <td>
+              <strong><%= message.nama || '-' %></strong>
+              <% if (message.consent_status) { %><small><%= statusLabel[message.consent_status] || message.consent_status %></small><% } %>
+            </td>
+            <td><%= displayPhone(message.phone) %></td>
+            <td><span class="badge <%= statusClass(message.status) %>"><%= statusLabel[message.status] || message.status %></span></td>
+            <td><%= formatDate(message.sent_at) %></td>
+            <td><small><%= message.error || '-' %></small></td>
+            <td class="right">
+              <% if (message.status === 'failed' && message.contact_id) { %>
+                <div class="row-actions">
+                  <form action="/campaigns/<%= campaign.id %>/messages/<%= message.id %>/block-contact" method="post" data-confirm="Block kontak gagal ini?">
+                    <button class="icon-button" type="submit" title="Block kontak" aria-label="Block <%= message.nama || message.phone %>">
+                      <i data-lucide="ban"></i>
+                    </button>
+                  </form>
+                  <form action="/campaigns/<%= campaign.id %>/messages/<%= message.id %>/delete-contact" method="post" data-confirm="Hapus kontak gagal ini?">
+                    <button class="icon-button danger" type="submit" title="Hapus kontak" aria-label="Hapus <%= message.nama || message.phone %>">
+                      <i data-lucide="trash-2"></i>
+                    </button>
+                  </form>
+                </div>
+              <% } else { %>
+                <span class="muted-text">-</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('../partials/foot') %>

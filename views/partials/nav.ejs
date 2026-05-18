@@ -1,0 +1,17 @@
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">WA</span>
+    <span>Broadcast Manager</span>
+  </a>
+  <nav class="nav-links" aria-label="Navigasi utama">
+    <a class="<%= currentPath === '/' ? 'active' : '' %>" href="/"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <a class="<%= currentPath.startsWith('/contacts') ? 'active' : '' %>" href="/contacts"><i data-lucide="users"></i>Kontak</a>
+    <a class="<%= currentPath.startsWith('/campaigns') ? 'active' : '' %>" href="/campaigns"><i data-lucide="send"></i>Blast</a>
+    <a class="<%= currentPath.startsWith('/whatsapp') ? 'active' : '' %>" href="/whatsapp"><i data-lucide="plug"></i>WhatsApp</a>
+  </nav>
+  <form action="/logout" method="post">
+    <button class="icon-button" type="submit" title="Logout" aria-label="Logout">
+      <i data-lucide="log-out"></i>
+    </button>
+  </form>
+</header>

@@ -1,0 +1,85 @@
+<%- include('partials/head') %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Ringkasan</p>
+    <h1>Dashboard</h1>
+  </div>
+  <div class="actions">
+    <a class="button ghost" href="/contacts/upload"><i data-lucide="upload"></i>Upload Excel</a>
+    <a class="button primary" href="/campaigns/new"><i data-lucide="send"></i>Buat Blast</a>
+  </div>
+</section>
+
+<section class="stat-grid">
+  <article class="stat-card">
+    <span>Kontak</span>
+    <strong><%= stats.contacts %></strong>
+  </article>
+  <article class="stat-card">
+    <span>Opt-in</span>
+    <strong><%= stats.optedIn %></strong>
+  </article>
+  <article class="stat-card">
+    <span>Campaign</span>
+    <strong><%= stats.campaigns %></strong>
+  </article>
+  <article class="stat-card">
+    <span>Terkirim</span>
+    <strong><%= stats.sent %></strong>
+  </article>
+</section>
+
+<section class="grid-two">
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Terbaru</p>
+        <h2>Campaign</h2>
+      </div>
+      <a class="button small ghost" href="/campaigns">Lihat semua</a>
+    </div>
+    <% if (recentCampaigns.length === 0) { %>
+      <p class="empty">Belum ada campaign.</p>
+    <% } else { %>
+      <div class="list">
+        <% recentCampaigns.forEach((campaign) => { %>
+          <a class="list-row" href="/campaigns/<%= campaign.id %>">
+            <span>
+              <strong><%= campaign.name %></strong>
+              <small><%= campaign.sent_count %>/<%= campaign.total %> terkirim</small>
+            </span>
+            <span class="badge <%= statusClass(campaign.status) %>"><%= statusLabel[campaign.status] || campaign.status %></span>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Data</p>
+        <h2>Kontak Baru</h2>
+      </div>
+      <a class="button small ghost" href="/contacts">Kelola</a>
+    </div>
+    <% if (recentContacts.length === 0) { %>
+      <p class="empty">Belum ada kontak.</p>
+    <% } else { %>
+      <div class="list">
+        <% recentContacts.forEach((contact) => { %>
+          <a class="list-row" href="/contacts/<%= contact.id %>/edit">
+            <span>
+              <strong><%= contact.nama %></strong>
+              <small><%= displayPhone(contact.nomor) %></small>
+            </span>
+            <span class="badge <%= statusClass(contact.consent_status) %>"><%= statusLabel[contact.consent_status] || contact.consent_status %></span>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </article>
+</section>
+
+<%- include('partials/foot') %>

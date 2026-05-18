@@ -1,0 +1,56 @@
+<%- include('../partials/head') %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Broadcast</p>
+    <h1>Blast Campaign</h1>
+  </div>
+  <a class="button primary" href="/campaigns/new"><i data-lucide="plus"></i>Buat Blast</a>
+</section>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Campaign</th>
+          <th>Status</th>
+          <th>Progress</th>
+          <th>Jeda</th>
+          <th>Dibuat</th>
+          <th class="right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (campaigns.length === 0) { %>
+          <tr>
+            <td colspan="6" class="empty">Belum ada campaign.</td>
+          </tr>
+        <% } %>
+        <% campaigns.forEach((campaign) => { %>
+          <% const percent = campaign.total ? Math.round(((campaign.sent_count + campaign.failed_count) / campaign.total) * 100) : 0; %>
+          <tr>
+            <td>
+              <strong><%= campaign.name %></strong>
+              <small><%= campaign.target_group || 'Semua kontak' %> · <%= campaign.image_path ? 'Dengan foto' : 'Text saja' %></small>
+            </td>
+            <td><span class="badge <%= statusClass(campaign.status) %>"><%= statusLabel[campaign.status] || campaign.status %></span></td>
+            <td>
+              <div class="progress">
+                <span style="width: <%= percent %>%"></span>
+              </div>
+              <small><%= campaign.sent_count %> terkirim, <%= campaign.failed_count %> gagal dari <%= campaign.total %></small>
+            </td>
+            <td><%= campaign.delay_seconds %> detik</td>
+            <td><%= formatDate(campaign.created_at) %></td>
+            <td class="right">
+              <a class="button small ghost" href="/campaigns/<%= campaign.id %>">Detail</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('../partials/foot') %>

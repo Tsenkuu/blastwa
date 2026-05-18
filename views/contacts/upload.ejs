@@ -1,0 +1,64 @@
+<%- include('../partials/head') %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Import</p>
+    <h1>Upload Excel</h1>
+  </div>
+  <a class="button ghost" href="/contacts"><i data-lucide="arrow-left"></i>Kembali</a>
+</section>
+
+<section class="grid-two">
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">File</p>
+        <h2>Data Kontak</h2>
+      </div>
+    </div>
+    <form action="/contacts/upload" method="post" enctype="multipart/form-data" class="stack">
+      <label>
+        <span>File Excel</span>
+        <input type="file" name="excel" accept=".xlsx,.xlsm,.csv" required>
+      </label>
+      <label>
+        <span>Grup Default</span>
+        <input name="group_name" value="Grup 1" list="upload-group-options" placeholder="Grup 1" required>
+        <datalist id="upload-group-options">
+          <option value="Grup 1"></option>
+          <option value="Grup 2"></option>
+          <option value="Grup 3"></option>
+        </datalist>
+      </label>
+      <label class="checkbox">
+        <input type="checkbox" name="confirm_opt_in" value="yes">
+        <span>Kontak di file ini sudah memberi izin menerima pesan.</span>
+      </label>
+      <button class="button primary" type="submit"><i data-lucide="upload"></i>Import</button>
+    </form>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Kolom</p>
+        <h2>Format Dibaca</h2>
+      </div>
+    </div>
+    <div class="key-list">
+      <span>Nama</span>
+      <span>Nomor WhatsApp</span>
+      <span>No HP</span>
+      <span>WA</span>
+      <span>Tanpa header: C = Nama</span>
+      <span>Tanpa header: E = Nomor</span>
+      <span>Grup</span>
+      <span>Group</span>
+      <span>Izin</span>
+      <span>Consent</span>
+    </div>
+    <p class="muted-text">Jika file tidak punya header, sistem membaca nama dari kolom C dan nomor dari kolom E. Kolom grup di Excel akan dipakai jika ada; jika tidak, semua masuk ke Grup Default.</p>
+  </article>
+</section>
+
+<%- include('../partials/foot') %>

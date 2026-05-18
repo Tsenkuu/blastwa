@@ -1,0 +1,117 @@
+<%- include('../partials/head') %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Database</p>
+    <h1>Data Kontak</h1>
+  </div>
+  <div class="actions">
+    <a class="button ghost" href="/contacts/upload"><i data-lucide="upload"></i>Upload Excel</a>
+    <a class="button primary" href="/contacts/new"><i data-lucide="plus"></i>Tambah</a>
+  </div>
+</section>
+
+<section class="panel">
+  <form class="toolbar" action="/contacts" method="get">
+    <label class="search-field">
+      <i data-lucide="search"></i>
+      <input name="search" value="<%= search %>" placeholder="Cari nama atau nomor">
+    </label>
+    <label class="compact-field">
+      <span>Grup</span>
+      <select name="group">
+        <option value="">Semua grup</option>
+        <% groups.forEach((item) => { %>
+          <option value="<%= item.group_name %>" <%= group === item.group_name ? 'selected' : '' %>><%= item.group_name %> (<%= item.total %>)</option>
+        <% }) %>
+      </select>
+    </label>
+    <button class="button ghost" type="submit">Cari</button>
+  </form>
+  <form id="bulk-action-form" action="/contacts/bulk-action" method="post" data-confirm="Jalankan aksi untuk kontak yang dipilih?"></form>
+  <form id="opt-in-all-form" action="/contacts/bulk-action" method="post" data-confirm="Ubah semua kontak menjadi opt-in?"></form>
+  <form id="delete-all-form" action="/contacts/bulk-action" method="post" data-confirm="Hapus semua kontak? Aksi ini tidak bisa dibatalkan."></form>
+  <div class="bulk-actions">
+    <button class="button small ghost" type="button" data-select-all>
+      <i data-lucide="check-square"></i>Pilih Semua
+    </button>
+    <button class="button small ghost" type="submit" form="bulk-action-form" name="bulk_action" value="opt_in_selected">
+      <i data-lucide="user-check"></i>Opt-in Terpilih
+    </button>
+    <button class="button small primary" type="submit" form="opt-in-all-form" name="bulk_action" value="opt_in_all">
+      <i data-lucide="users-round"></i>Opt-in Semua
+    </button>
+    <button class="button small danger" type="submit" form="bulk-action-form" name="bulk_action" value="delete_selected">
+      <i data-lucide="trash-2"></i>Hapus Terpilih
+    </button>
+    <button class="button small danger" type="submit" form="delete-all-form" name="bulk_action" value="delete_all">
+      <i data-lucide="trash"></i>Hapus Semua
+    </button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="check-column">
+            <input type="checkbox" aria-label="Pilih semua kontak di halaman ini" data-select-all-checkbox>
+          </th>
+          <th>Nama</th>
+          <th>Nomor</th>
+          <th>Grup</th>
+          <th>Status Izin</th>
+          <th>Diperbarui</th>
+          <th class="right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (contacts.length === 0) { %>
+          <tr>
+            <td colspan="7" class="empty">Belum ada data kontak.</td>
+          </tr>
+        <% } %>
+        <% contacts.forEach((contact) => { %>
+          <tr>
+            <td class="check-column">
+              <input type="checkbox" name="ids" value="<%= contact.id %>" form="bulk-action-form" data-row-select aria-label="Pilih <%= contact.nama %>">
+            </td>
+            <td>
+              <strong><%= contact.nama %></strong>
+              <% if (contact.notes) { %><small><%= contact.notes %></small><% } %>
+            </td>
+            <td><%= displayPhone(contact.nomor) %></td>
+            <td><span class="badge muted"><%= contact.group_name || 'Grup 1' %></span></td>
+            <td><span class="badge <%= statusClass(contact.consent_status) %>"><%= statusLabel[contact.consent_status] || contact.consent_status %></span></td>
+            <td><%= formatDate(contact.updated_at) %></td>
+            <td class="right">
+              <div class="row-actions">
+                <a class="icon-button" href="/contacts/<%= contact.id %>/edit" title="Edit" aria-label="Edit <%= contact.nama %>">
+                  <i data-lucide="pencil"></i>
+                </a>
+                <form action="/contacts/<%= contact.id %>/delete" method="post" data-confirm="Hapus kontak ini?">
+                  <button class="icon-button danger" type="submit" title="Hapus" aria-label="Hapus <%= contact.nama %>">
+                    <i data-lucide="trash-2"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <span><%= total %> kontak</span>
+    <div>
+      <% if (page > 1) { %>
+        <a class="button small ghost" href="/contacts?page=<%= page - 1 %>&search=<%= encodeURIComponent(search) %>&group=<%= encodeURIComponent(group) %>">Sebelumnya</a>
+      <% } %>
+      <% if (page * limit < total) { %>
+        <a class="button small ghost" href="/contacts?page=<%= page + 1 %>&search=<%= encodeURIComponent(search) %>&group=<%= encodeURIComponent(group) %>">Berikutnya</a>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/foot') %>

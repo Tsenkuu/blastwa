@@ -1,0 +1,89 @@
+<%- include('../partials/head') %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Campaign baru</p>
+    <h1>Buat Blast</h1>
+  </div>
+  <a class="button ghost" href="/campaigns"><i data-lucide="arrow-left"></i>Kembali</a>
+</section>
+
+<section class="grid-two campaign-builder">
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Target</p>
+        <h2><%= optedInTotal %> kontak opt-in</h2>
+      </div>
+    </div>
+    <form action="/campaigns" method="post" enctype="multipart/form-data" class="stack">
+      <label>
+        <span>Target Blast</span>
+        <select name="target_group">
+          <option value="__all" <%= form.target_group === '__all' ? 'selected' : '' %>>Semua kontak opt-in (<%= optedInTotal %>)</option>
+          <% groups.forEach((group) => { %>
+            <option value="<%= group.group_name %>" <%= form.target_group === group.group_name ? 'selected' : '' %> <%= Number(group.total) === 0 ? 'disabled' : '' %>><%= group.group_name %> (<%= group.total %> opt-in)</option>
+          <% }) %>
+        </select>
+      </label>
+
+      <label>
+        <span>Nama Campaign</span>
+        <input name="name" value="<%= form.name %>" required>
+      </label>
+
+      <label>
+        <span>Pesan</span>
+        <textarea name="message_template" rows="8" required data-template-input><%= form.message_template %></textarea>
+      </label>
+
+      <div>
+        <span class="label-text">Kolom Template</span>
+        <div class="key-list">
+          <% templateKeys.forEach((key) => { %>
+            <button class="chip" type="button" data-insert-token="{{<%= key %>}}"><%= key %></button>
+          <% }) %>
+        </div>
+      </div>
+
+      <label>
+        <span>Foto</span>
+        <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp,image/*">
+      </label>
+
+      <div>
+        <span class="label-text">Jeda Pengiriman</span>
+        <div class="segmented">
+          <% allowedDelays.forEach((delay) => { %>
+            <label>
+              <input type="radio" name="delay_seconds" value="<%= delay %>" <%= Number(form.delay_seconds) === delay ? 'checked' : '' %>>
+              <span><%= delay === 60 ? '1 menit' : `${delay} detik` %></span>
+            </label>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="button ghost" name="action" value="draft" type="submit"><i data-lucide="save"></i>Simpan Draft</button>
+        <button class="button primary" name="action" value="start" type="submit"><i data-lucide="send"></i>Mulai Blast</button>
+      </div>
+    </form>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Preview</p>
+        <h2>Template</h2>
+      </div>
+    </div>
+    <div class="preview-phone">
+      <div class="preview-bubble" data-template-preview data-sample-name="Budi">
+        Halo Budi, kami ingin membagikan informasi terbaru untuk Anda.
+      </div>
+    </div>
+    <p class="muted-text">Campaign hanya mengambil kontak opt-in dari target yang dipilih. Token {{Nama}} dan {{Grup}} otomatis diganti dari data kontak.</p>
+  </article>
+</section>
+
+<%- include('../partials/foot') %>

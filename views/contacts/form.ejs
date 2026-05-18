@@ -1,0 +1,53 @@
+<%- include('../partials/head') %>
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><%= mode === 'create' ? 'Kontak baru' : 'Ubah data' %></p>
+    <h1><%= title %></h1>
+  </div>
+  <a class="button ghost" href="/contacts"><i data-lucide="arrow-left"></i>Kembali</a>
+</section>
+
+<section class="panel narrow">
+  <form action="<%= mode === 'create' ? '/contacts' : `/contacts/${contact.id}` %>" method="post" class="stack">
+    <label>
+      <span>Nama</span>
+      <input name="nama" value="<%= contact.nama || '' %>" required>
+    </label>
+    <label>
+      <span>Nomor WhatsApp</span>
+      <input name="nomor" value="<%= contact.nomor || '' %>" placeholder="62812..." required>
+    </label>
+    <label>
+      <span>Grup</span>
+      <input name="group_name" value="<%= contact.group_name || 'Grup 1' %>" list="group-options" placeholder="Grup 1" required>
+      <datalist id="group-options">
+        <option value="Grup 1"></option>
+        <option value="Grup 2"></option>
+        <option value="Grup 3"></option>
+      </datalist>
+    </label>
+    <label>
+      <span>Status Izin</span>
+      <select name="consent_status">
+        <option value="opted_in" <%= contact.consent_status === 'opted_in' ? 'selected' : '' %>>Opt-in</option>
+        <option value="pending" <%= contact.consent_status === 'pending' ? 'selected' : '' %>>Pending</option>
+        <option value="blocked" <%= contact.consent_status === 'blocked' ? 'selected' : '' %>>Blocked</option>
+      </select>
+    </label>
+    <label>
+      <span>Catatan</span>
+      <textarea name="notes" rows="3"><%= contact.notes || '' %></textarea>
+    </label>
+    <label>
+      <span>Data Tambahan JSON</span>
+      <textarea name="extra_json" rows="6"><%= contact.extra_json || '{}' %></textarea>
+    </label>
+    <div class="form-actions">
+      <button class="button primary" type="submit"><i data-lucide="save"></i>Simpan</button>
+      <a class="button ghost" href="/contacts">Batal</a>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/foot') %>

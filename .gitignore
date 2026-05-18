@@ -1,0 +1,13 @@
+node_modules/
+.env
+data/*.sqlite
+data/*.sqlite-journal
+data/baileys-auth/
+uploads/*
+!uploads/.gitkeep
+!uploads/images/
+uploads/images/*
+!uploads/images/.gitkeep
+npm-debug.log*
+server.out.log
+server.err.log
